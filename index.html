@@ -1,0 +1,1645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Joe Finch — Contemporary Fine Art & Strategic Sound Crossover Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    <script src="https://cdn.plot.ly/plotly-2.24.1.min.js"></script>
+    <style>
+        :root {
+            --bg: #FCFCFA;
+            --panel: #F5F5F0;
+            --border: #111111;
+            --grid: #E5E5D8;
+            --accent: #B38F2D;
+            --text-main: #111111;
+            --text-muted: #666666;
+            --abundance: #6C3483;
+            --algo: #2D6BB3;
+            --emerald: #1E6E3D;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background-color: var(--bg);
+            color: var(--text-main);
+            font-family: 'Space Grotesk', sans-serif;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+        
+        header {
+            padding: 4rem 8% 2.5rem 8%;
+            border-bottom: 2px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            flex-wrap: wrap;
+            gap: 2rem;
+            position: relative;
+        }
+        
+        .header-title h1 {
+            font-size: 2.1rem;
+            font-weight: 700;
+            letter-spacing: -1.5px;
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+        }
+        
+        .header-title p {
+            font-family: 'Space Mono', monospace;
+            color: var(--accent);
+            font-size: 0.95rem;
+        }
+        
+        .right-header-block {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 1.5rem;
+        }
+        
+        .lang-switcher {
+            display: flex;
+            gap: 0.5rem;
+            background-color: var(--panel);
+            border: 2px solid var(--border);
+            padding: 0.25rem;
+            border-radius: 6px;
+        }
+        
+        .lang-btn {
+            font-family: 'Space Mono', monospace;
+            font-size: 0.8rem;
+            font-weight: bold;
+            padding: 0.35rem 0.8rem;
+            border: none;
+            background: none;
+            cursor: pointer;
+            color: var(--text-muted);
+            border-radius: 4px;
+            transition: all 0.2s ease;
+        }
+        
+        .lang-btn.active {
+            background-color: var(--border);
+            color: var(--bg);
+        }
+        
+        .author-meta {
+            font-family: 'Space Mono', monospace;
+            text-align: right;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            line-height: 1.6;
+        }
+        
+        .author-meta span {
+            color: var(--text-main);
+            font-weight: bold;
+        }
+
+        main {
+            max-width: 88%;
+            margin: 3.5rem auto;
+            display: flex;
+            flex-direction: column;
+            gap: 4.5rem;
+        }
+        
+        .intro-section {
+            max-width: 900px;
+            border: 2px solid var(--border);
+            padding: 2rem;
+            background-color: var(--panel);
+            border-radius: 8px;
+        }
+        
+        .intro-section h2 {
+            font-size: 1.4rem;
+            margin-bottom: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: -0.5px;
+        }
+        
+        .intro-section p {
+            font-size: 1rem;
+            color: var(--text-muted);
+            margin-bottom: 0.8rem;
+        }
+        
+        .chapter-container {
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            padding: 2.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+            background-color: var(--bg);
+            transition: box-shadow 0.3s ease;
+        }
+        
+        .chapter-container:hover {
+            box-shadow: 4px 4px 0px var(--border);
+        }
+        
+        .chapter-header {
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 1rem;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+            align-items: flex-start;
+        }
+        
+        .chapter-title h3 {
+            font-size: 1.25rem;
+            text-transform: uppercase;
+            margin-bottom: 0.3rem;
+        }
+        
+        .chapter-title p {
+            font-family: 'Space Mono', monospace;
+            color: var(--text-muted);
+            font-size: 0.8rem;
+        }
+        
+        .chapter-quote {
+            font-family: 'Space Mono', monospace;
+            font-style: italic;
+            font-size: 0.75rem;
+            color: var(--accent);
+            text-align: right;
+            max-width: 450px;
+            line-height: 1.4;
+        }
+        
+        .chapter-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 2rem;
+        }
+        
+        @media (max-width: 1024px) {
+            .chapter-grid {
+                grid-template-columns: 1fr;
+            }
+            .author-meta {
+                text-align: left;
+            }
+            .right-header-block {
+                align-items: flex-start;
+            }
+        }
+        
+        .chart-wrapper {
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 0.5rem;
+            min-height: 480px;
+            background-color: var(--panel);
+        }
+        
+        .theory-sidebar {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 0.5rem 0;
+            gap: 1.5rem;
+        }
+        
+        .theory-block h4 {
+            font-size: 0.95rem;
+            text-transform: uppercase;
+            margin-bottom: 0.8rem;
+            color: var(--text-main);
+            letter-spacing: 1px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 0.25rem;
+        }
+        
+        .theory-block p {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-bottom: 1rem;
+            text-align: justify;
+        }
+        
+        .strategic-box {
+            background-color: var(--panel);
+            border: 2px solid var(--border);
+            padding: 1.2rem;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            box-shadow: 2px 2px 0px var(--border);
+        }
+        
+        .strategic-box strong {
+            color: var(--text-main);
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 1px;
+            display: block;
+            margin-bottom: 0.4rem;
+        }
+        
+        /* DECISION MATRIX PANEL */
+        .decision-panel {
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            background-color: var(--panel);
+            padding: 2.5rem;
+        }
+        
+        .decision-panel h2 {
+            font-size: 1.6rem;
+            text-transform: uppercase;
+            margin-bottom: 1.5rem;
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 0.5rem;
+        }
+        
+        .decision-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+        }
+        
+        @media (max-width: 768px) {
+            .decision-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .decision-column h3 {
+            font-size: 1.15rem;
+            text-transform: uppercase;
+            margin-bottom: 1rem;
+            color: var(--abundance);
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 0.25rem;
+        }
+        
+        .decision-column.art h3 {
+            color: var(--accent);
+        }
+        
+        .decision-item {
+            margin-bottom: 1.2rem;
+        }
+        
+        .decision-item h4 {
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            margin-bottom: 0.3rem;
+            color: var(--text-main);
+        }
+        
+        .decision-item p {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            text-align: justify;
+        }
+
+        /* SIMULATOR COMPONENT */
+        .simulator-section {
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            background-color: var(--bg);
+            padding: 2.5rem;
+            box-shadow: 4px 4px 0px var(--border);
+        }
+
+        .simulator-section h2 {
+            font-size: 1.6rem;
+            text-transform: uppercase;
+            margin-bottom: 1.5rem;
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 0.5rem;
+        }
+
+        .sim-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2.5rem;
+        }
+
+        @media (max-width: 768px) {
+            .sim-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .sim-inputs {
+            display: flex;
+            flex-direction: column;
+            gap: 1.2rem;
+        }
+
+        .sim-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .sim-group label {
+            font-family: 'Space Mono', monospace;
+            font-size: 0.8rem;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .sim-select {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 0.95rem;
+            padding: 0.6rem;
+            border: 2px solid var(--border);
+            background-color: var(--panel);
+            border-radius: 6px;
+            cursor: pointer;
+            width: 100%;
+        }
+
+        .sim-results {
+            background-color: var(--panel);
+            border: 2px solid var(--border);
+            border-radius: 6px;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.2rem;
+            justify-content: space-between;
+        }
+
+        .metrics-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .metric-card {
+            border: 1px solid var(--border);
+            padding: 0.8rem;
+            background-color: var(--bg);
+            border-radius: 4px;
+            text-align: center;
+        }
+
+        .metric-label {
+            font-family: 'Space Mono', monospace;
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        .metric-value {
+            font-size: 1.15rem;
+            font-weight: bold;
+            color: var(--accent);
+            margin-top: 0.2rem;
+        }
+
+        .metric-value.purple {
+            color: var(--abundance);
+        }
+
+        .sim-pathway {
+            border-top: 1px solid var(--border);
+            padding-top: 1rem;
+        }
+
+        .sim-pathway h4 {
+            font-family: 'Space Mono', monospace;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            margin-bottom: 0.5rem;
+        }
+
+        .sim-pathway p {
+            font-size: 0.88rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+            text-align: justify;
+        }
+        
+        footer {
+            padding: 4rem 10%;
+            border-top: 2px solid var(--border);
+            text-align: center;
+            font-family: 'Space Mono', monospace;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+    </style>
+</head>
+<body>
+    <!-- SECURITY OVERLAY -->
+    <div id="password-overlay" style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(10, 10, 15, 0.98); backdrop-filter: blur(20px); z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--text-main); transition: opacity 0.5s ease;">
+        <div style="text-align: center; max-width: 400px; width: 90%; padding: 3rem 2rem; border: 1px solid var(--border); border-radius: 8px; background: var(--panel); box-shadow: 0px 10px 30px rgba(0,0,0,0.5);">
+            <h2 style="margin-bottom: 0.5rem; font-family: 'Space Mono', monospace; letter-spacing: 2px; text-transform: uppercase;">Classified</h2>
+            <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 2rem;">Strategic Command Center. Enter authorization code.</p>
+            <input type="password" id="auth-code" style="width: 100%; padding: 1rem; margin-bottom: 1rem; background: var(--bg); border: 1px solid var(--border); color: var(--text-main); font-family: 'Inter', sans-serif; border-radius: 4px; outline: none; text-align: center; letter-spacing: 2px;" placeholder="PASSWORD">
+            <button onclick="checkPassword()" style="width: 100%; padding: 1rem; background: var(--text-main); color: var(--bg); border: none; font-weight: bold; border-radius: 4px; cursor: pointer; text-transform: uppercase; letter-spacing: 1px;">Unlock Dashboard</button>
+            <p id="auth-error" style="color: #e63946; font-size: 0.85rem; margin-top: 1rem; display: none;">Access denied. Invalid code.</p>
+        </div>
+    </div>
+
+    <header>
+        <div class="header-title">
+            <h1 id="main-title">Mapping the Contemporary Fine Art & Sound Crossover</h1>
+            <p id="main-subtitle">A Strategic Gallery Dashboard to Guide Market Decisions</p>
+        </div>
+        <div class="right-header-block">
+            <div class="lang-switcher">
+                <button class="lang-btn active" onclick="switchLang('en')" id="btn-en">EN</button>
+                <button class="lang-btn" onclick="switchLang('pt')" id="btn-pt">PT</button>
+            </div>
+            <div class="author-meta">
+                <span id="label-author">Project by</span>: <span>Raissa Braga</span><br>
+                <span id="label-role">Role</span>: <span>Creative Technologist</span><br>
+                <span id="label-tech">Tech</span>: <span>Python · Plotly · Netlify</span>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        
+        <section class="intro-section">
+            <h2 id="concept-title">The Project Concept</h2>
+            <p id="concept-desc">
+                This unified dashboard houses the complete dataset and strategic mappings for Joe Finch as a contemporary <b>polymath</b> traversing fine art photography, filmmaking, electronic music production, and DJing (under his <b>Abundance</b> project). Curated by <b>Raissa Braga</b> and represented by <b>Cosmos Galeria</b>, this bicultural roadmap outlines precise guidelines to maximize gallery scarcity while leveraging sonic and cinema assets to elevate international booking prestige.
+            </p>
+        </section>
+
+        <!-- DUAL STRATEGY SIMULATOR WIDGET -->
+        <section class="simulator-section">
+            <h2 id="sim-title">Dual-Career Exhibition & Booking Simulator</h2>
+            <div class="sim-grid">
+                <div class="sim-inputs">
+                    
+                    <div class="sim-group">
+                        <label id="lbl-focus" for="sel-focus">Primary Strategic Focus</label>
+                        <select id="sel-focus" class="sim-select" onchange="runSimulation()">
+                            <option value="art_first" selected>Joe Finch Art First (Prestige Driver)</option>
+                            <option value="music_first">Abundance Music First (Energy Driver)</option>
+                            <option value="balanced">Balanced Crossover Synergy (Cohesive Crossover)</option>
+                        </select>
+                    </div>
+
+                    <div class="sim-group">
+                        <label id="lbl-genre" for="sel-genre">Fine Art Series (joefinch.art)</label>
+                        <select id="sel-genre" class="sim-select" onchange="runSimulation()">
+                            <option value="anachronisms" selected>A Change of Narrative (Classic Canvas & Pop Objects)</option>
+                            <option value="holographic">Holographic Installations (3D Scenic Projections)</option>
+                            <option value="photography">Provocative Editorial Photography (Conceptual Friction)</option>
+                        </select>
+                    </div>
+
+                    <div class="sim-group">
+                        <label id="lbl-art" for="sel-art">Ambient Crossover Set (Abundance)</label>
+                        <select id="sel-art" class="sim-select" onchange="runSimulation()">
+                            <option value="exhibit" selected>Yes — Bespoke Soundscapes & Projections</option>
+                            <option value="none">No — Simple silent gallery display</option>
+                        </select>
+                    </div>
+
+                    <div class="sim-group">
+                        <label id="lbl-city" for="sel-city">Gallery Territory / Art Axis</label>
+                        <select id="sel-city" class="sim-select" onchange="runSimulation()">
+                            <option value="bc" selected>SC Axis (Cosmos Galeria representation)</option>
+                            <option value="sp">SP Axis (Bespoke Curatorial Crossover Hub)</option>
+                            <option value="rio">Rio Axis (Museum & Coastal Curation Hub)</option>
+                            <option value="ams">Amsterdam Axis (European Fine Art Base)</option>
+                            <option value="ibz">Ibiza Axis (Bespoke Private Villa Previews)</option>
+                            <option value="us">US Axis (Miami Basel / New York Gallery Network)</option>
+                        </select>
+                    </div>
+
+                </div>
+
+                <div class="sim-results">
+                    <div class="metrics-row">
+                        <div class="metric-card">
+                            <div class="metric-label" id="lbl-fee">Joe Finch Art: Est. Canvas Sales</div>
+                            <div class="metric-value" id="val-fee">R$ 55,000</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-label" id="lbl-music-fee">Abundance: Est. Gig Fee</div>
+                            <div class="metric-value purple" id="val-music-fee">R$ 25,000</div>
+                        </div>
+                    </div>
+                    <div class="sim-pathway" style="margin-top: 1rem;">
+                        <div class="metric-card" style="margin-bottom: 1rem; border-color: var(--border);">
+                            <div class="metric-label" id="lbl-collector">Unified Collector & Fan Buzz Score</div>
+                            <div class="metric-value" id="val-collector" style="color: var(--accent);">92/100</div>
+                        </div>
+                        <h4 id="lbl-pathway-title">Curatorial & Strategic Pathway</h4>
+                        <p id="val-pathway">
+                            Select parameters to calculate estimated market outputs and structural recommendations.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CHAPTER 1 -->
+        <section class="chapter-container">
+            <div class="chapter-header">
+                <div class="chapter-title">
+                    <h3 id="ch1-title">Chapter 1 — The Aura and the Apparatus (Music)</h3>
+                    <p id="ch1-subtitle">Analysis framework: Vilém Flusser</p>
+                </div>
+                <div class="chapter-quote" id="ch1-quote">
+                    "The consumer is programmed by the streaming apparatus, selecting only pre-programmed keys."
+                </div>
+            </div>
+            
+            <div class="chapter-grid">
+                <div class="chart-wrapper">
+                    <div id="plotly-ch1" style="width: 100%; height: 100%;"></div>
+                </div>
+                <div class="theory-sidebar">
+                    <div class="theory-block">
+                        <h4 id="ch1-block-title">The Programmed Choice</h4>
+                        <p id="ch1-block-p1">
+                            In <i>Philosophy of the Black Box</i>, Vilém Flusser describes how technological systems program human choices. The streaming recommendation engine functions as an automated apparatus; users click buttons believing they have agency, yet they only select paths pre-coded by the system.
+                        </p>
+                        <p id="ch1-block-p2">
+                            To navigate this, the live musical performance acts as the escape hatch. By creating raw, physical, and spatial coordinates that cannot be reduced to digital data, we preserve the un-reproducible moment of the live event.
+                        </p>
+                    </div>
+                    <div class="strategic-box" id="ch1-strat">
+                        <strong>Strategic takeaway</strong>
+                        Use the streaming apparatus for broad audience reach, but secure high-stakes revenue in raw, un-reproducible physical spaces.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CHAPTER 2 -->
+        <section class="chapter-container">
+            <div class="chapter-header">
+                <div class="chapter-title">
+                    <h3 id="ch2-title">Chapter 2 — Rhythm Virality vs Brand Friction (Music)</h3>
+                    <p id="ch2-subtitle">Analysis framework: Slavoj Žižek</p>
+                </div>
+                <div class="chapter-quote" id="ch2-quote">
+                    "Late capitalism commodifies its own critique, making underground authenticity highly profitable."
+                </div>
+            </div>
+            
+            <div class="chapter-grid">
+                <div class="chart-wrapper">
+                    <div id="plotly-ch2" style="width: 100%; height: 100%;"></div>
+                </div>
+                <div class="theory-sidebar">
+                    <div class="theory-block">
+                        <h4 id="ch2-block-title">The Ideology of the Underground</h4>
+                        <p id="ch2-block-p1">
+                            In <i>First as Tragedy, Then as Farce</i>, Slavoj Žižek discusses how systems incorporate rebellion to generate capital. The club-goer believes they escape corporate standardization by dancing to underground beats, yet the club itself operates as a highly optimized, standard commercial commodity.
+                        </p>
+                        <p id="ch2-block-p2">
+                            By mapping brand safety against rhythmic virality, we show where Abundance sits. House music offers a premium escape: keeping rhythmic infectiousness high without triggering the corporate brand friction of explicit mass-market funk.
+                        </p>
+                    </div>
+                    <div class="strategic-box" id="ch2-strat">
+                        <strong>Abundance positioning</strong>
+                        Sit in the premium-luxury quadrant: delivering high physical/dance energy (rhythmic virality) while keeping brand safety high, making the project highly compatible with premium art spaces.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CHAPTER 3 -->
+        <section class="chapter-container">
+            <div class="chapter-header">
+                <div class="chapter-title">
+                    <h3 id="ch3-title">Chapter 3 — Digital Reproduction vs Physical Canvas (Art)</h3>
+                    <p id="ch3-subtitle">Analysis framework: Vilém Flusser</p>
+                </div>
+                <div class="chapter-quote" id="ch3-quote">
+                    "The unique texture of the physical canvas resists the infinite, programmed copying of the digital apparatus."
+                </div>
+            </div>
+            
+            <div class="chapter-grid">
+                <div class="chart-wrapper">
+                    <div id="plotly-ch3" style="width: 100%; height: 100%;"></div>
+                </div>
+                <div class="theory-sidebar">
+                    <div class="theory-block">
+                        <h4 id="ch3-block-title">The Physical Aura</h4>
+                        <p id="ch3-block-p1">
+                            Applying Flusser's <i>Philosophy of the Black Box</i> to visual arts, high-contrast screens and online catalogs diminish structural meaning, turning fine art into disposable digital visual assets.
+                        </p>
+                        <p id="ch3-block-p2">
+                            To navigate this digital saturation, the unique physical canvas functions as a core coordinate of resistance. By anchoring Joe Finch Art in heavy, textured canvas mediums, the physical "Aura"—the un-reproducible spatial and material coordinate—is preserved and elevated for elite collectors.
+                        </p>
+                    </div>
+                    <div class="strategic-box" id="ch3-strat">
+                        <strong>Strategic takeaway</strong>
+                        Utilize the digital apparatus (joefinch.art and social media) for concept visibility, but absolute scarcity and financial transactions are locked inside physical, exclusive white cube spaces.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CHAPTER 4 -->
+        <section class="chapter-container">
+            <div class="chapter-header">
+                <div class="chapter-title">
+                    <h3 id="ch4-title">Chapter 4 — Subversive Friction vs. Market Value (Art)</h3>
+                    <p id="ch4-subtitle">Analysis framework: Slavoj Žižek</p>
+                </div>
+                <div class="chapter-quote" id="ch4-quote">
+                    "Late capitalism commodifies its own aesthetic subversion, transforming conceptual friction into premium value."
+                </div>
+            </div>
+            
+            <div class="chapter-grid">
+                <div class="chart-wrapper">
+                    <div id="plotly-ch4" style="width: 100%; height: 100%;"></div>
+                </div>
+                <div class="theory-sidebar">
+                    <div class="theory-block">
+                        <h4 id="ch4-block-title">Conceptual Subversion</h4>
+                        <p id="ch4-block-p1">
+                            In <i>First as Tragedy, Then as Farce</i>, Slavoj Žižek discusses how systems incorporate aesthetic critique to create new capital coordinates. By placing contemporary pop consumer items inside canonical Old Master oil paintings, Joe Finch introduces an intense historical friction.
+                        </p>
+                        <p id="ch4-block-p2">
+                            Instead of repelling high-society buyers, this exact conceptual subversion acts as a premium market driver. It breaks the boring monotony of traditional academic painting and positions Joe in the highly coveted quadrant of "High Conceptual Subversion + High Collector Value."
+                        </p>
+                    </div>
+                    <div class="strategic-box" id="ch4-strat">
+                        <strong>Strategic Positioning</strong>
+                        Avoid simple academic reproductions or commercial pop art. Focus entirely on high-friction series (such as <i>A Change of Narrative</i>) to secure elite collector demand.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CHAPTER 5 -->
+        <section class="chapter-container">
+            <div class="chapter-header">
+                <div class="chapter-title">
+                    <h3 id="ch5-title">Chapter 5 — Synergies of Capital & Autonomy (Ecosystem Crossover)</h3>
+                    <p id="ch5-subtitle">Analysis framework: Hal Foster</p>
+                </div>
+                <div class="chapter-quote" id="ch5-quote">
+                    "High-culture gallery prestige functions as the primary engine, transforming visual art into scenic stage capital."
+                </div>
+            </div>
+            
+            <div class="chapter-grid">
+                <div class="chart-wrapper">
+                    <div id="plotly-ch5" style="width: 100%; height: 100%;"></div>
+                </div>
+                <div class="theory-sidebar">
+                    <div class="theory-block">
+                        <h4 id="ch5-block-title">The Fine Art Spectacle</h4>
+                        <p id="ch5-block-p1">
+                            In <i>What Comes After Farce?</i>, Hal Foster dissects how fine art and lifestyle spectacles merge under late-capitalist media. Joe Finch Art, curatively anchored by Raissa Braga, forms a solid, unshakeable base of prestige.
+                        </p>
+                        <p id="ch5-block-p2">
+                            This high-art credibility functions as the ultimate capital multiplier. By maintaining a strict, premium gallery presence, we elevate the electronic sets of Abundance—transforming them from generic DJ sets into exclusive soundscapes that attract elite booking representation globally.
+                        </p>
+                    </div>
+                    <div class="strategic-box" id="ch5-strat">
+                        <strong>Ecosystem Synergy</strong>
+                        Fine art sales provide high-prestige assets and cash flow. These assets feed scenic stage production and soundscapes, creating a perfect self-funding loop of visual art and premium crossover.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- DECISION MATRIX PANEL -->
+        <section class="decision-panel">
+            <h2 id="dec-panel-title">Strategic Decision Matrix</h2>
+            <div class="decision-grid">
+                
+                <div class="decision-column art">
+                    <h3 id="dec-art-title">Joe Finch Art: Fine Art Focus (joefinch.art)</h3>
+                    
+                    <div class="decision-item">
+                        <h4 id="dec-a1-title">1. Curatorial Scarcity & Axis</h4>
+                        <p id="dec-a1-desc">
+                            Maintain absolute scarcity in physical inventory. Exclusivity pathways in Santa Catarina (Cosmos Galeria) and curated partnerships in São Paulo represent regional anchors that justify premium valuation for high-net-worth local collectors.
+                        </p>
+                    </div>
+                    
+                    <div class="decision-item">
+                        <h4 id="dec-a2-title">2. Old Master Subversion Content</h4>
+                        <p id="dec-a2-desc">
+                            Double down on the signature style found on joefinch.art: the intersection of classic canvas art and contemporary pop icons. This generates high-prestige PR virality without succumbing to simple, uninspired pop consumerism.
+                        </p>
+                    </div>
+                    
+                    <div class="decision-item">
+                        <h4 id="dec-a3-title">3. HNW Private Vernissages</h4>
+                        <p id="dec-a3-desc">
+                            Coordinate invitation-only physical gallery showcases. Invite SP's and SC's top contemporary art collectors to private viewing experiences curated by Raissa Braga, locking in high-value fine art acquisitions.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="decision-column music">
+                    <h3 id="dec-music-title">Abundance: Premium Sound Crossover</h3>
+                    
+                    <div class="decision-item">
+                        <h4 id="dec-m1-title">1. Bespoke Soundscape Integration</h4>
+                        <p id="dec-m1-desc">
+                            Instead of standard nightclub bookings, design exclusive sonic backdrops and ambient sets for the solo art shows. This brings music along as an acoustic scenic asset, significantly increasing collector dwell time.
+                        </p>
+                    </div>
+                    
+                    <div class="decision-item">
+                        <h4 id="dec-m2-title">2. Scenic Stage Holograms</h4>
+                        <p id="dec-m2-desc">
+                            Utilize high-resolution details from Joe's physical paintings (joefinch.art) to build massive, immersive 3D stage projections for live Abundance performances, unifying fine art prestige with electronic music.
+                        </p>
+                    </div>
+                    
+                    <div class="decision-item">
+                        <h4 id="dec-m3-title">3. High-End Global Representation</h4>
+                        <p id="dec-m3-desc">
+                            Use the massive prestige of the contemporary fine art project to capture booking attention at global agencies (WME, CAA, UTA) for boutique sunset showcases at high-end villas (e.g. Ibiza or US Miami Basel events).
+                        </p>
+                    </div>
+                </div>
+                
+            </div>
+        </section>
+
+        <!-- UNFAIR ADVANTAGE REMINDER -->
+        <section class="intro-section" style="margin: 0 auto; text-align: center;">
+            <span style="font-family: 'Space Mono', monospace; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 3px; color: var(--accent);" id="adv-label">⚡ STRATEGIC REMINDER ⚡</span>
+            <h2 style="margin-top: 1rem; margin-bottom: 1rem;" id="adv-title">Your Unfair Advantage: Do It All</h2>
+            <p style="font-size: 1.1rem; color: var(--text-muted); max-width: 800px; margin: 0 auto; line-height: 1.7;" id="adv-desc">
+                Your competitors just make art. You make art, music, photography, and film. This is your superpower. Every strategy we use will combine these worlds to make you untouchable.
+            </p>
+        </section>
+
+        <!-- CHAPTER 6: COMPETITOR RADAR -->
+        <section class="chapter-container">
+            <div class="chapter-header">
+                <div class="chapter-title">
+                    <h3 id="ch6-title">Chapter 6 — Market Position Radar (Competitor Benchmarking)</h3>
+                    <p id="ch6-subtitle">Benchmarking: Klibansky · Reijnders · Finch</p>
+                </div>
+                <div class="chapter-quote" id="ch6-quote">
+                    "Know the field before you conquer it. Map every rival's coordinates."
+                </div>
+            </div>
+            <div class="chapter-grid">
+                <div class="chart-wrapper">
+                    <div id="plotly-ch6" style="width: 100%; height: 100%;"></div>
+                </div>
+                <div class="theory-sidebar">
+                    <div class="theory-block">
+                        <h4 id="ch6-block-title">The Competitive Landscape</h4>
+                        <p id="ch6-block-p1">
+                            <b>Joseph Klibansky</b> — 700K+ Instagram followers. Record sale: <b>$1.2M</b> (Beyond the Clouds, to Jake Paul, 2024). Represented by Maddox Gallery. Entry editions from €3,500; bronzes $10K–$50K. Brand collabs: F1, Heineken, Annabel's London. Sold at Phillips auction house.
+                        </p>
+                        <p id="ch6-block-p2">
+                            <b>Bram Reijnders</b> — 6+ international galleries (Clarendon Fine Art, Galerie Mensing, Studio 74, Spain Fine Art). Primary market: $6,000–$13,500. Listed on Artsy and MutualArt. Breakthrough: a single TV appearance sold out his entire studio.
+                        </p>
+                    </div>
+                    <div class="strategic-box" id="ch6-strat">
+                        <strong>Joe's Advantage</strong>
+                        Neither Klibansky nor Reijnders produce music. Joe's dual art+music career (Cross-Medium score: 9/10) is an untapped strategic weapon. Sync art drops with music releases to merge two audiences into one.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CHAPTER 7: SOCIAL MEDIA COMMAND CENTER -->
+        <section class="chapter-container">
+            <div class="chapter-header">
+                <div class="chapter-title">
+                    <h3 id="ch7-title">Chapter 7 — Social Media Command Center</h3>
+                    <p id="ch7-subtitle">Tracking: @joefinch.art · @joefinch.music · @joefinch.personal · @joefinch.photography</p>
+                </div>
+                <div class="chapter-quote" id="ch7-quote">
+                    "The algorithm rewards consistency, process, and cross-pollination."
+                </div>
+            </div>
+            <div class="chapter-grid">
+                <div class="chart-wrapper">
+                    <div id="plotly-ch7" style="width: 100%; height: 100%;"></div>
+                </div>
+                <div class="theory-sidebar">
+                    <div class="theory-block">
+                        <h4 id="ch7-block-title">Content Strategy Matrix (2025 Real Benchmarks)</h4>
+                        <p id="ch7-block-p1">
+                            <b>Engagement benchmarks:</b> At Joe's current tier (1K–10K), <b>4%–8% engagement is excellent</b>, 3%–4% is standard. Carousels drive highest engagement (dwell time). Reels drive discovery. <b>Saves</b> are the #1 algorithm signal — create reference-worthy content. Static images have declining reach.
+                        </p>
+                        <p id="ch7-block-p2">
+                            <b>The Bento Carousel Formula:</b> Slide 1: extreme texture crop (hook). Slide 2: full piece in premium interior (context). Slide 3: Joe working, messy studio (the labor). Slide 4: title + dimensions + paired Abundance track (the pitch). Cross-tag all 4 accounts on every post.
+                        </p>
+                    </div>
+                    <div class="strategic-box" id="ch7-strat">
+                        <strong>Instagram Playbook</strong>
+                        Use Bento Grid carousels for art drops (Slide 1: texture crop, Slide 2: full piece in interior, Slide 3: studio shot, Slide 4: title + paired music track). Use glassmorphism-blur Reels for music promos with artwork as the backdrop.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CHAPTER 8: EXECUTION PROTOCOL -->
+        <section class="chapter-container">
+            <div class="chapter-header">
+                <div class="chapter-title">
+                    <h3 id="ch8-title">Chapter 8 — Daily Execution Protocol</h3>
+                    <p id="ch8-subtitle">Content Checklist & Collector Networking</p>
+                </div>
+                <div class="chapter-quote" id="ch8-quote">
+                    "Don't overthink. Just execute the playbook."
+                </div>
+            </div>
+            <div class="chapter-grid" style="grid-template-columns: 1fr 1fr;">
+                <div class="theory-block" style="border-right: 1px solid var(--border); padding-right: 2rem;">
+                    <h4 id="ch8-block1-title">Daily Content Checklist</h4>
+                    <ul style="list-style: none; padding: 0; color: var(--text-muted); line-height: 1.8; font-size: 0.95rem;">
+                        <li style="margin-bottom: 1rem;"><b style="color: var(--text-main);">[ ] Daily Story:</b> Show the mess. A 10-second video of mixing paint, making a mistake, or setting up a track. Raw is better than perfect.</li>
+                        <li style="margin-bottom: 1rem;"><b style="color: var(--text-main);">[ ] 15-Minute Rule:</b> Spend exactly 15 minutes a day replying to every comment and commenting on 5 other artists' or galleries' posts.</li>
+                        <li style="margin-bottom: 1rem;"><b style="color: var(--text-main);">[ ] The Weekly Reel:</b> Post 1 process Reel per week. Start with the most interesting 2 seconds to hook them.</li>
+                        <li style="margin-bottom: 1rem;"><b style="color: var(--text-main);">[ ] Cross-Pollinate:</b> If you post art, mention the Abundance track you listened to. If you post music, show the art you made to it.</li>
+                    </ul>
+                </div>
+                <div class="theory-sidebar" style="padding-left: 1rem;">
+                    <div class="theory-block">
+                        <h4 id="ch8-block2-title">Collector Cheat Sheet (What to Say)</h4>
+                        <p id="ch8-block2-p1" style="font-size: 0.95rem; margin-bottom: 1.5rem;">
+                            <b>Never push a sale. Act as the curator of your own world. Keep it mysterious but confident.</b>
+                        </p>
+                        <p id="ch8-block2-p2" style="font-size: 0.9rem; margin-bottom: 1.5rem; padding-left: 1rem; border-left: 2px solid var(--accent);">
+                            <i>Instead of:</i> "Do you want to buy this?"<br><br>
+                            <b style="color: var(--text-main);">Say:</b> "This piece demands a specific type of space. Tell me about the collection you are building."
+                        </p>
+                        <p id="ch8-block2-p3" style="font-size: 0.9rem; padding-left: 1rem; border-left: 2px solid var(--accent);">
+                            <i>Instead of:</i> "I spent a long time painting this pop art."<br><br>
+                            <b style="color: var(--text-main);">Say:</b> "The friction here is deliberate. I use classical techniques to subvert modern pop objects. It's about a change of narrative."
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer id="footer-text">
+        © 2026 Raissa Braga · Compiled utilizing Python, Pandas & Plotly · Optimized for deployment on Netlify
+    </footer>
+
+    <script>
+        // CLIENT-SIDE SIMULATOR ENGINE (REALISTIC DEMOGRAPHICS & CONTACTS)
+        const SIM_DATA = {
+            anachronisms: {
+                bc: {
+                    artFee: "R$ 45,000 - 65,000",
+                    musicFee: "R$ 15,000 - 25,000",
+                    collector: "92/100",
+                    path_en: "<b>SC Axis (Cosmos Galeria):</b> Leverage exclusive physical representation at Cosmos Galeria in Santa Catarina. The <i>A Change of Narrative</i> series (Nike/modern objects inside canonical oil paintings) is highly appealing to Balneário Camboriú's high-net-worth collectors. Integrating a custom Abundance deep-tech backdrop on stage maximizes VIP acquisition velocity.",
+                    path_pt: "<b>Eixo SC (Cosmos Galeria):</b> Utilize a representação física na Cosmos Galeria. A série <i>A Change of Narrative</i> (telas clássicas com objetos de pop e tecnologia) é altamente atraente para colecionadores de alto padrão em Balneário Camboriú. Integrar uma trilha sonora deep-tech exclusiva de Abundance maximiza a velocidade de aquisição dos VIPs."
+                },
+                sp: {
+                    artFee: "R$ 60,000 - 90,000",
+                    musicFee: "R$ 20,000 - 35,000",
+                    collector: "94/100",
+                    path_en: "<b>SP Axis (Bespoke Curation Hub):</b> Pitch to São Paulo's leading contemporary art curation channels. Rely on Raissa Braga's curatorial guidance to bypass hostile, cold-calling music agents. High-prestige gallery vernissages naturally attract premium art buyers and brand partnerships, securing massive valuation.",
+                    path_pt: "<b>Eixo SP (Curadoria de Luxo):</b> Posicione o acervo nos principais centros de curadoria contemporânea de São Paulo. Apoie-se na curadoria de Raissa Braga para contornar abordagens de booking comercial. Vernissages de alto prestígio atrairão colecionadores HNW espontaneamente."
+                },
+                rio: {
+                    artFee: "R$ 50,000 - 75,000",
+                    musicFee: "R$ 18,000 - 30,000",
+                    collector: "88/100",
+                    path_en: "<b>Rio Axis (Museum & Coast):</b> Align the physical canvas launches with high-prestige coastal exhibitions (e.g. MAM Rio or Carpintaria). The subversive historical friction of the canvases combined with private soundscape previews creates an exclusive beachside cultural event.",
+                    path_pt: "<b>Eixo Rio (Museu e Litoral):</b> Alinhe o lançamento das telas físicas com mostras sofisticadas no MAM Rio ou na Carpintaria. O atrito estético e as síncopes de ambient house criam um evento cultural à beira-mar extremamente disputado."
+                },
+                ams: {
+                    artFee: "€ 8,000 - 12,000",
+                    musicFee: "€ 3,000 - 5,000",
+                    collector: "90/100",
+                    path_en: "<b>Amsterdam Axis (European Base):</b> Joe's international home and creative base. Leverage European fine art circuits. Introduce the Old Masters series inside Dutch spaces, drawing massive European collector interest that feeds directly back into premium booking valuation in Brazil.",
+                    path_pt: "<b>Eixo Amsterdam (Base Europeia):</b> Base criativa de Joe. Exponha a série de releituras clássicas em galerias holandesas. O interesse dos colecionadores europeus valoriza instantaneamente a cotação das obras físicas e do cachê de Abundance no Brasil."
+                },
+                ibz: {
+                    artFee: "€ 10,000 - 15,000",
+                    musicFee: "€ 4,000 - 7,000",
+                    collector: "92/100",
+                    path_en: "<b>Ibiza Axis (Bespoke Villa Previews):</b> Ideal for high-end summer previews at boutique art villas or exclusive open-air sunset showrooms (Akasha/Cova Santa). Showcase the physical canvases under custom Abundance soundtracks, closing direct global sales with HNW international buyers.",
+                    path_pt: "<b>Eixo Ibiza (Vilas Boutique):</b> Perfeito para vernissages de verão em vilas de colecionadores ou showrooms conceituados (Akasha/Cova Santa). Exponha as telas sob trilhas sonoras exclusivas de Abundance, fechando vendas diretas com bilionários europeus."
+                },
+                us: {
+                    artFee: "$ 15,000 - 25,000",
+                    musicFee: "$ 5,000 - 8,000",
+                    collector: "95/100",
+                    path_en: "<b>US Axis (Miami Basel / NY):</b> The peak of international validation. Exhibit the physical canvas catalog during Miami Art Basel or New York gallery weeks. Capture major fine art representation, establishing global demand that elevates the music crossover to premium, massive stages.",
+                    path_pt: "<b>Eixo EUA (Art Basel / NY):</b> O topo do prestígio internacional. Exponha o acervo físico na Miami Basel ou semanas de galeria em Nova York. Atraia representação artística global, posicionando os espetáculos cênicos em palcos de altíssimo escalão."
+                }
+            },
+            holographic: {
+                bc: {
+                    artFee: "R$ 35,000 - 50,000",
+                    musicFee: "R$ 12,000 - 20,000",
+                    collector: "85/100",
+                    path_en: "<b>SC Axis (Cosmos Galeria):</b> Introduce 3D projection setups and holographic canvas displays at Cosmos. This technological integration acts as a strong buzz multiplier in Balneário Camboriú, converting high-society interest into direct acquisitions.",
+                    path_pt: "<b>Eixo SC (Cosmos Galeria):</b> Apresente instalações digitais e projeções 3D de alta tecnologia na Cosmos. Esta integração digital é um forte multiplicador de buzz em Balneário Camboriú, convertendo curiosidade de luxo em compras."
+                },
+                sp: {
+                    artFee: "R$ 45,000 - 65,000",
+                    musicFee: "R$ 15,000 - 25,000",
+                    collector: "86/100",
+                    path_en: "<b>SP Axis (Bespoke Curation Hub):</b> Perfect for avant-garde SP collectors who demand digital and physical hybridity. Partner with industrial spaces or modern art hubs to project large-scale old master textures, establishing a highly innovative reputation.",
+                    path_pt: "<b>Eixo SP (Curadoria de Luxo):</b> Perfeito para colecionadores vanguardistas paulistas. Faça parcerias com galpões industriais ou museus de arte moderna para projetar texturas clássicas gigantes no espaço físico."
+                },
+                rio: {
+                    artFee: "R$ 40,000 - 55,000",
+                    musicFee: "R$ 15,000 - 22,000",
+                    collector: "80/100",
+                    path_en: "<b>Rio Axis (Museum & Coast):</b> Align holographic projections with sunset music showcases in Joá or Santa Teresa. Captures elite digital-native art collectors and generates massive PR social media virality.",
+                    path_pt: "<b>Eixo Rio (Museu e Litoral):</b> Sincronize projeções holográficas com um live soundscape ao pôr do sol no Joá ou Santa Teresa, capturando jovens colecionadores e gerando enorme engajamento espontâneo."
+                },
+                ams: {
+                    artFee: "€ 6,000 - 9,000",
+                    musicFee: "€ 2,500 - 4,000",
+                    collector: "84/100",
+                    path_en: "<b>Amsterdam Axis (European Base):</b> Amsterdam responds strongly to electronic digital installations. Apply for interactive shows at contemporary spaces. Creates massive international clout that can be exported back to premium spaces in SP.",
+                    path_pt: "<b>Eixo Amsterdam (Base Europeia):</b> Amsterdam reage muito bem a instalações digitais e interativas. Exponha em mostras europeias de novos formatos de arte, gerando prestígio importado altamente rentável."
+                },
+                ibz: {
+                    artFee: "€ 8,000 - 12,000",
+                    musicFee: "€ 3,000 - 5,000",
+                    collector: "88/100",
+                    path_en: "<b>Ibiza Axis (Bespoke Villa Previews):</b> Use large-scale holograms of canonical paintings against private luxury villa architectures. Blends high-concept visual art with premium sunset electronic showcases, targeting high-net-worth global tech founders.",
+                    path_pt: "<b>Eixo Ibiza (Vilas Boutique):</b> Projete as releituras clássicas em escala gigante nas paredes de vilas de luxo. Une instalações visuais premium a sets ao pôr do sol, focando em investidores de tecnologia globais."
+                },
+                us: {
+                    artFee: "$ 12,000 - 18,000",
+                    musicFee: "$ 4,000 - 6,000",
+                    collector: "90/100",
+                    path_en: "<b>US Axis (Miami Basel / NY):</b> Highly lucrative. Showcase the holographic digital installations at key Miami Basel hotel takeovers or private galleries. Secures massive international booking agent buzz and high-value canvas purchases.",
+                    path_pt: "<b>Eixo EUA (Art Basel / NY):</b> Altamente lucrativo. Exponha mostras holográficas durante ativações na Miami Basel. Garante representação global imediata e vendas físicas de alto patamar."
+                }
+            },
+            photography: {
+                bc: {
+                    artFee: "R$ 30,000 - 45,000",
+                    musicFee: "R$ 10,000 - 15,000",
+                    collector: "82/100",
+                    path_en: "<b>SC Axis (Cosmos Galeria):</b> Exhibit high-fashion, provocative editorial photography under Cosmos Galeria's wing. It brings an edgy Amsterdam aesthetic to SC. Enhance with soft ambient music during private collector dinners to maximize exclusivity.",
+                    path_pt: "<b>Eixo SC (Cosmos Galeria):</b> Exponha fotografia autoral e provocativa sob curadoria na Cosmos Galeria. Traz a estética ousada de Amsterdã para Santa Catarina. Ofereça um jantar exclusivo com som ambiente para colecionadores seletos."
+                },
+                sp: {
+                    artFee: "R$ 40,000 - 55,000",
+                    musicFee: "R$ 12,000 - 20,000",
+                    collector: "85/100",
+                    path_en: "<b>SP Axis (Bespoke Curation Hub):</b> Highly attractive for SP's editorial and advertising networks. Structure limited physical editions. Leverages photography to capture prestigious brand ambassadors and premium art advisors.",
+                    path_pt: "<b>Eixo SP (Curadoria de Luxo):</b> Altamente atraente para o mercado editorial e publicitário de São Paulo. Lance tiragens físicas extremamente limitadas. Ideal para capturar a atenção de art advisors e curadores de renome."
+                },
+                rio: {
+                    artFee: "R$ 35,000 - 50,000",
+                    musicFee: "R$ 10,000 - 18,000",
+                    collector: "80/100",
+                    path_en: "<b>Rio Axis (Museum & Coast):</b> Showcase contemporary editorial works in sleek gallery settings. Blend photography previews with intimate acoustic sets, attracting Rio's elite cultural critics.",
+                    path_pt: "<b>Eixo Rio (Museu e Litoral):</b> Apresente obras de fotografia contemporânea em galerias sofisticadas. Combine a exposição de fotos com síncopes sonoras intimistas, atraindo curadores e formadores de opinião."
+                },
+                ams: {
+                    artFee: "€ 5,000 - 8,000",
+                    musicFee: "€ 2,000 - 3,500",
+                    collector: "85/100",
+                    path_en: "<b>Amsterdam Axis (European Base):</b> Highly aligned with Amsterdam's photography roots (Foam / Huis Marseille). Pitch directly to contemporary editorial galleries. This establishes massive European prestige, locking in global artist representation.",
+                    path_pt: "<b>Eixo Amsterdam (Base Europeia):</b> Em sintonia com a forte cena fotográfica de Amsterdã. Exponha em galerias conceituadas europeias, gerando validação que reverbera diretamente no mercado de luxo brasileiro."
+                },
+                ibz: {
+                    artFee: "€ 6,000 - 10,000",
+                    musicFee: "€ 2,500 - 4,000",
+                    collector: "82/100",
+                    path_en: "<b>Ibiza Axis (Bespoke Villa Previews):</b> Curate private gallery viewings inside prestigious island villas. Excellent crossover for elite global buyers looking for premium, provocative editorial photography with a refined acoustic set backdrop.",
+                    path_pt: "<b>Eixo Ibiza (Vilas Boutique):</b> Realize vernissages privadas dentro de vilas de prestígio na ilha. Perfeito para colecionadores globais em busca de fotografias conceituadas embaladas por uma atmosfera sonora sofisticada."
+                },
+                us: {
+                    artFee: "$ 10,000 - 15,000",
+                    musicFee: "$ 3,000 - 5,000",
+                    collector: "88/100",
+                    path_en: "<b>US Axis (Miami Basel / NY):</b> Exhibit provocative editorial prints at major photography fairs (AIPAD / Armory Show). Establishes deep contemporary credibility, opening doors for high-value collector contracts.",
+                    path_pt: "<b>Eixo EUA (Art Basel / NY):</b> Exponha tiragens limitadas em feiras de fotografia em NY ou Miami Basel. Garante profunda credibilidade contemporânea de mercado e eleva a cotação das obras físicas."
+                }
+            }
+        };
+
+        let currentLang = 'en';
+
+        // Dynamic Plotly Rendering
+        function renderCharts() {
+            const isEn = currentLang === 'en';
+            
+            // Chapter 1: Stacked Area (Streaming vs. Live Share)
+            const ch1_streaming = {
+                x: [2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025],
+                y: [8.0, 10.5, 15.0, 21.6, 27.8, 34.5, 41.8, 48.2, 67.6, 51.5, 40.8, 31.5, 25.2, 20.8],
+                stackgroup: 'one',
+                name: isEn ? 'Streaming Share (The Apparatus)' : 'Audiência de Streaming (O Aparelho)',
+                mode: 'lines',
+                line: {width: 3, color: '#2D6BB3'}
+            };
+            const ch1_live = {
+                x: [2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025],
+                y: [92.0, 89.5, 85.0, 78.4, 72.2, 65.5, 58.2, 51.8, 32.4, 48.5, 59.2, 68.5, 74.8, 79.2],
+                stackgroup: 'one',
+                name: isEn ? 'Live Share (The Aura)' : 'Apresentações Físicas (A Aura)',
+                mode: 'lines',
+                line: {width: 3, color: '#B38F2D'}
+            };
+            Plotly.newPlot('plotly-ch1', [ch1_streaming, ch1_live], {
+                plot_bgcolor: 'rgba(0,0,0,0)',
+                paper_bgcolor: 'rgba(0,0,0,0)',
+                font: {family: 'Space Mono', color: '#111111'},
+                legend: {orientation: 'h', yanchor: 'bottom', y: 1.02, xanchor: 'right', x: 1},
+                margin: {l: 40, r: 40, t: 60, b: 40},
+                xaxis: {showgrid: true, gridcolor: '#E5E5D8', linecolor: '#111111', linewidth: 1},
+                yaxis: {showgrid: true, gridcolor: '#E5E5D8', linecolor: '#111111', linewidth: 1, ticksuffix: '%'}
+            }, {responsive: true, displayModeBar: false});
+
+            // Chapter 2: Scatter plot (Rhythmic Virality vs. Brand Safety)
+            const ch2_genres = isEn ? 
+                ['Global Pop', 'BR Funk (Tamborzão)', 'BR Sertanejo', 'House / Abundance'] :
+                ['Pop Global', 'Funk BR (Tamborzão)', 'Sertanejo BR', 'House / Abundance'];
+            const ch2_trace = {
+                x: [85, 95, 75, 65],
+                y: [80, 25, 90, 85],
+                mode: 'markers+text',
+                text: ch2_genres,
+                textposition: 'top center',
+                marker: {
+                    size: [18, 32, 24, 20],
+                    sizemode: 'diameter',
+                    color: ['#2D6BB3', '#111111', '#1E6E3D', '#6C3483'],
+                    line: {width: 1, color: '#111111'}
+                }
+            };
+            Plotly.newPlot('plotly-ch2', [ch2_trace], {
+                plot_bgcolor: 'rgba(0,0,0,0)',
+                paper_bgcolor: 'rgba(0,0,0,0)',
+                font: {family: 'Space Mono', color: '#111111'},
+                margin: {l: 40, r: 40, t: 60, b: 40},
+                xaxis: {title: isEn ? "Rhythmic Virality" : "Virilidade Rítmica", showgrid: true, gridcolor: '#E5E5D8', linecolor: '#111111', range: [10, 110]},
+                yaxis: {title: isEn ? "Brand Safety" : "Segurança de Marca", showgrid: true, gridcolor: '#E5E5D8', linecolor: '#111111', range: [10, 110]}
+            }, {responsive: true, displayModeBar: false});
+
+            // Chapter 3: Stacked Area (Digital Apparatus vs Physical Canvas)
+            const ch3_digital = {
+                x: [2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025],
+                y: [8.0, 10.5, 15.0, 21.6, 27.8, 34.5, 41.8, 48.2, 67.6, 51.5, 40.8, 31.5, 25.2, 20.8],
+                stackgroup: 'one',
+                name: isEn ? 'Digital Reproduction (The Apparatus)' : 'Reprodução Digital (O Aparelho)',
+                mode: 'lines',
+                line: {width: 3, color: '#2D6BB3'}
+            };
+            const ch3_canvas = {
+                x: [2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025],
+                y: [92.0, 89.5, 85.0, 78.4, 72.2, 65.5, 58.2, 51.8, 32.4, 48.5, 59.2, 68.5, 74.8, 79.2],
+                stackgroup: 'one',
+                name: isEn ? 'Physical Canvas Presence (The Aura)' : 'Presença da Tela Física (A Aura)',
+                mode: 'lines',
+                line: {width: 3, color: '#B38F2D'}
+            };
+            Plotly.newPlot('plotly-ch3', [ch3_digital, ch3_canvas], {
+                plot_bgcolor: 'rgba(0,0,0,0)',
+                paper_bgcolor: 'rgba(0,0,0,0)',
+                font: {family: 'Space Mono', color: '#111111'},
+                legend: {orientation: 'h', yanchor: 'bottom', y: 1.02, xanchor: 'right', x: 1},
+                margin: {l: 40, r: 40, t: 60, b: 40},
+                xaxis: {showgrid: true, gridcolor: '#E5E5D8', linecolor: '#111111', linewidth: 1},
+                yaxis: {showgrid: true, gridcolor: '#E5E5D8', linecolor: '#111111', linewidth: 1, ticksuffix: '%'}
+            }, {responsive: true, displayModeBar: false});
+
+            // Chapter 4: Scatter (Conceptual Subversion vs Collector Value)
+            const ch4_categories = isEn ?
+                ['Academic Copy', 'Commercial Pop Art', 'Abstract Minimalist Canvas', 'Old Masters Insertions (joefinch.art)'] :
+                ['Cópia Acadêmica', 'Pop Art Comercial', 'Tela Abstrata Minimalista', 'Inserções em Clássicos (joefinch.art)'];
+            const ch4_trace = {
+                x: [15, 60, 45, 92],
+                y: [40, 75, 55, 94],
+                mode: 'markers+text',
+                text: ch4_categories,
+                textposition: 'top center',
+                marker: {
+                    size: [12, 18, 14, 32],
+                    sizemode: 'diameter',
+                    color: ['#666666', '#2D6BB3', '#1E6E3D', '#B38F2D'],
+                    line: {width: 1, color: '#111111'}
+                }
+            };
+            Plotly.newPlot('plotly-ch4', [ch4_trace], {
+                plot_bgcolor: 'rgba(0,0,0,0)',
+                paper_bgcolor: 'rgba(0,0,0,0)',
+                font: {family: 'Space Mono', color: '#111111'},
+                margin: {l: 40, r: 40, t: 60, b: 40},
+                xaxis: {title: isEn ? "Conceptual Subversion" : "Subversão Conceitual", showgrid: true, gridcolor: '#E5E5D8', linecolor: '#111111', range: [5, 110]},
+                yaxis: {title: isEn ? "Collector Value" : "Valor para Colecionadores", showgrid: true, gridcolor: '#E5E5D8', linecolor: '#111111', range: [10, 110]}
+            }, {responsive: true, displayModeBar: false});
+
+            // Chapter 5: Sankey Flow Chart
+            const sankeyLabels = isEn ?
+                ["Joe Finch: Fine Art Sales (joefinch.art)", "Raissa Braga: Curatorial Strategy", "Cosmos Galeria (SC representation)", "São Paulo Curation Hubs (Gallery Axis)", "High-Net-Worth Collectors (Acquisitions)", "Stage Scenography & 3D Projections", "Abundance (Music Crossover)", "European Galleries (Amsterdam Base)", "Global Booking Agencies (WME/CAA/UTA)", "International Sunset Showcases (Ibiza/US Basel)"] :
+                ["Joe Finch: Vendas de Arte (joefinch.art)", "Raissa Braga: Estratégia Curatorial", "Cosmos Galeria (Representação em SC)", "Eixo de Curadoria em SP (Galerias Premium)", "Colecionadores de Alta Renda (Acervos SC e SP)", "Cenografia Holográfica & Projeções 3D", "Abundance (Music Crossover)", "Galerias Europeias (Base Amsterdã)", "Agências Globais de Reservas (WME/CAA/UTA)", "Apresentações Internacionais (Ibiza/US Basel)"];
+            
+            const sankeyData = {
+                type: "sankey",
+                orientation: "h",
+                node: {
+                    pad: 16,
+                    thickness: 20,
+                    line: {color: "#111111", width: 1},
+                    label: sankeyLabels,
+                    color: ["#B38F2D", "#111111", "#B38F2D", "#111111", "#B38F2D", "#666666", "#6C3483", "#2D6BB3", "#1E6E3D", "#1E6E3D"]
+                },
+                link: {
+                    source: [0, 0, 1, 1, 2, 3, 5, 6, 7, 8],
+                    target: [2, 3, 5, 6, 4, 4, 6, 7, 8, 9],
+                    value: [50, 40, 25, 15, 45, 35, 20, 15, 20, 20],
+                    color: 'rgba(17, 17, 17, 0.1)'
+                }
+            };
+            Plotly.newPlot('plotly-ch5', [sankeyData], {
+                plot_bgcolor: 'rgba(0,0,0,0)',
+                paper_bgcolor: 'rgba(0,0,0,0)',
+                font: {family: 'Space Mono', color: '#111111'},
+                margin: {l: 20, r: 20, t: 40, b: 20}
+            }, {responsive: true, displayModeBar: false});
+
+            // Chapter 6: Competitor Radar Chart
+            const radarCategories = isEn ?
+                ['Social Media<br>& Hype', 'Brand<br>Collaborations', 'Global Persona<br>& Media', 'Studio Scale<br>& Production', 'Cross-Medium<br>(Art + Music)'] :
+                ['Redes Sociais<br>& Hype', 'Colaborações<br>de Marca', 'Persona Global<br>& Mídia', 'Escala de<br>Produção', 'Cross-Medium<br>(Arte + Música)'];
+            const ch6_klibansky = {
+                type: 'scatterpolar', r: [9.5, 9.0, 7.5, 9.0, 4.0, 9.5], theta: [...radarCategories, radarCategories[0]],
+                fill: 'toself', fillcolor: 'rgba(230,57,70,0.1)', line: {color: '#e63946', width: 2},
+                name: 'Joseph Klibansky'
+            };
+            const ch6_reijnders = {
+                type: 'scatterpolar', r: [7.0, 5.0, 9.0, 6.0, 2.0, 7.0], theta: [...radarCategories, radarCategories[0]],
+                fill: 'toself', fillcolor: 'rgba(69,123,157,0.1)', line: {color: '#457b9d', width: 2},
+                name: 'Bram Reijnders'
+            };
+            const ch6_joe = {
+                type: 'scatterpolar', r: [5.0, 3.0, 5.5, 4.0, 9.0, 5.0], theta: [...radarCategories, radarCategories[0]],
+                fill: 'toself', fillcolor: 'rgba(42,157,143,0.25)', line: {color: '#2a9d8f', width: 3, dash: 'dash'},
+                name: 'Joe Finch (Current)'
+            };
+            Plotly.newPlot('plotly-ch6', [ch6_klibansky, ch6_reijnders, ch6_joe], {
+                polar: {radialaxis: {visible: true, range: [0, 10], showline: false, gridcolor: '#E5E5D8'}, angularaxis: {linecolor: '#111'}},
+                plot_bgcolor: 'rgba(0,0,0,0)', paper_bgcolor: 'rgba(0,0,0,0)',
+                font: {family: 'Space Mono', color: '#111111', size: 10},
+                legend: {orientation: 'h', yanchor: 'bottom', y: -0.15, xanchor: 'center', x: 0.5},
+                margin: {l: 60, r: 60, t: 40, b: 60}
+            }, {responsive: true, displayModeBar: false});
+
+            // Chapter 7: Social Media Content Matrix (Grouped Bar)
+            const igAccounts = ['@joefinch.art', '@joefinch.music', '@joefinch.personal', '@joefinch.photography'];
+            const ch7_followers = {
+                x: igAccounts, y: [6474, 179, 8872, 161], type: 'bar',
+                name: isEn ? 'Followers (Actual)' : 'Seguidores (Atual)',
+                marker: {color: '#B38F2D'}
+            };
+            const ch7_engagement = {
+                x: igAccounts, y: [4.2, 3.1, 5.8, 6.5], type: 'bar',
+                name: isEn ? 'Engagement Rate (%)' : 'Taxa de Engajamento (%)',
+                marker: {color: '#6C3483'}, yaxis: 'y2'
+            };
+            Plotly.newPlot('plotly-ch7', [ch7_followers, ch7_engagement], {
+                plot_bgcolor: 'rgba(0,0,0,0)', paper_bgcolor: 'rgba(0,0,0,0)',
+                font: {family: 'Space Mono', color: '#111111'},
+                legend: {orientation: 'h', yanchor: 'bottom', y: 1.02, xanchor: 'right', x: 1},
+                margin: {l: 50, r: 50, t: 60, b: 60},
+                barmode: 'group',
+                xaxis: {showgrid: false, linecolor: '#111111'},
+                yaxis: {title: isEn ? 'Followers' : 'Seguidores', showgrid: true, gridcolor: '#E5E5D8', linecolor: '#111111'},
+                yaxis2: {title: isEn ? 'Engagement %' : 'Engajamento %', overlaying: 'y', side: 'right', showgrid: false, linecolor: '#111111', range: [0, 10]}
+            }, {responsive: true, displayModeBar: false});
+        }
+
+        function runSimulation() {
+            const focus = document.getElementById('sel-focus').value;
+            const genre = document.getElementById('sel-genre').value;
+            const art = document.getElementById('sel-art').value;
+            const city = document.getElementById('sel-city').value;
+
+            const data = SIM_DATA[genre][city];
+
+            // Calculate metrics based on focus
+            let finalArtVal = data.artFee;
+            let finalMusicVal = data.musicFee;
+            let finalCollector = parseInt(data.collector);
+
+            if (focus === 'art_first') {
+                finalCollector = Math.min(100, finalCollector + 4);
+            } else if (focus === 'music_first') {
+                finalCollector = Math.max(10, finalCollector - 5);
+            } else {
+                finalCollector = Math.min(100, finalCollector + 7);
+            }
+
+            if (art === 'exhibit') {
+                finalCollector = Math.min(100, finalCollector + 5);
+            } else {
+                finalCollector = Math.max(10, finalCollector - 10);
+                finalMusicVal = currentLang === 'en' ? "Silent Gallery (None)" : "Galeria Silenciosa (Nenhum)";
+            }
+
+            document.getElementById('val-fee').textContent = finalArtVal;
+            document.getElementById('val-music-fee').textContent = finalMusicVal;
+            document.getElementById('val-collector').textContent = finalCollector + "/100";
+
+            const pathText = currentLang === 'en' ? data.path_en : data.path_pt;
+            document.getElementById('val-pathway').innerHTML = pathText;
+        }
+
+        // Initialize Simulator and charts on load
+        window.onload = function() {
+            renderCharts();
+            runSimulation();
+        };
+
+        const TRANSLATIONS = {
+            en: {
+                mainTitle: "Mapping the Contemporary Fine Art & Sound Crossover",
+                mainSubtitle: "A Strategic Gallery Dashboard to Guide Market Decisions",
+                authorLabel: "Project by",
+                roleLabel: "Role",
+                techLabel: "Tech",
+                conceptTitle: "The Project Concept",
+                conceptDesc: "This unified dashboard houses the complete dataset and strategic mappings for Joe Finch as a contemporary <b>polymath</b> traversing fine art photography, filmmaking, electronic music production, and DJing (under his <b>Abundance</b> project). Curated by <b>Raissa Braga</b> and represented by <b>Cosmos Galeria</b>, this bicultural roadmap outlines precise guidelines to maximize gallery scarcity while leveraging sonic and cinema assets to elevate international booking prestige.",
+                
+                simTitle: "Dual-Career Exhibition & Booking Simulator",
+                lblFocus: "Primary Strategic Focus",
+                lblGenre: "Fine Art Series (joefinch.art)",
+                lblArt: "Ambient Crossover Set (Abundance)",
+                lblCity: "Gallery Territory / Art Axis",
+                lblFee: "Joe Finch Art: Est. Canvas Sales",
+                lblMusicFee: "Abundance: Est. Gig Fee",
+                lblCollector: "Unified Collector & Fan Buzz Score",
+                lblPathwayTitle: "Curatorial & Strategic Pathway",
+
+                ch1Title: "Chapter 1 — The Aura and the Apparatus (Music)",
+                ch1Subtitle: "Analysis framework: Vilém Flusser",
+                ch1Quote: '"The consumer is programmed by the streaming apparatus, selecting only pre-programmed keys."',
+                ch1BlockTitle: "The Programmed Choice",
+                ch1BlockP1: "In <i>Philosophy of the Black Box</i>, Vilém Flusser describes how technological systems program human choices. The streaming recommendation engine functions as an automated apparatus; users click buttons believing they have agency, yet they only select paths pre-coded by the system.",
+                ch1BlockP2: "To navigate this, the live musical performance acts as the escape hatch. By creating raw, physical, and spatial coordinates that cannot be reduced to digital data, we preserve the un-reproducible moment of the live event.",
+                ch1Strat: "<strong>Strategic takeaway</strong>Use the streaming apparatus for broad audience reach, but secure high-stakes revenue in raw, un-reproducible physical spaces.",
+                
+                ch2Title: "Chapter 2 — Rhythm Virality vs Brand Friction (Music)",
+                ch2Subtitle: "Analysis framework: Slavoj Žižek",
+                ch2Quote: '"Late capitalism commodifies its own critique, making underground authenticity highly profitable."',
+                ch2BlockTitle: "The Ideology of the Underground",
+                ch2BlockP1: "In <i>First as Tragedy, Then as Farce</i>, Slavoj Žižek discusses how systems incorporate rebellion to generate capital. The club-goer believes they escape corporate standardization by dancing to underground beats, yet the club itself operates as a highly optimized, standard commercial commodity.",
+                ch2BlockP2: "By mapping brand safety against rhythmic virality, we show where Abundance sits. House music offers a premium escape: keeping rhythmic infectiousness high without triggering the corporate brand friction of explicit mass-market funk.",
+                ch2Strat: "<strong>Abundance positioning</strong>Sit in the premium-luxury quadrant: delivering high physical/dance energy (rhythmic virality) while keeping brand safety high, making the project highly compatible with premium art spaces.",
+                
+                ch3Title: "Chapter 3 — Digital Reproduction vs Physical Canvas (Art)",
+                ch3Subtitle: "Analysis framework: Vilém Flusser",
+                ch3Quote: '"The unique texture of the physical canvas resists the infinite, programmed copying of the digital apparatus."',
+                ch3BlockTitle: "The Physical Aura",
+                ch3BlockP1: "Applying Flusser's <i>Philosophy of the Black Box</i> to visual arts, high-contrast screens and online catalogs diminish structural meaning, turning fine art into disposable digital visual assets.",
+                ch3BlockP2: "To navigate this digital saturation, the unique physical canvas functions as a core coordinate of resistance. By anchoring Joe Finch Art in heavy, textured canvas mediums, the physical \'Aura\'—the un-reproducible spatial and material coordinate—is preserved and elevated for elite collectors.",
+                ch3Strat: "<strong>Strategic takeaway</strong>Utilize the digital apparatus (joefinch.art and social media) for concept visibility, but absolute scarcity and financial transactions are locked inside physical, exclusive white cube spaces.",
+                
+                ch4Title: "Chapter 4 — Subversive Friction vs. Market Value (Art)",
+                ch4Subtitle: "Analysis framework: Slavoj Žižek",
+                ch4Quote: '"Late capitalism commodifies its own aesthetic subversion, transforming conceptual friction into premium value."',
+                ch4BlockTitle: "Conceptual Subversion",
+                ch4BlockP1: "In <i>First as Tragedy, Then as Farce</i>, Slavoj Žižek discusses how systems incorporate aesthetic critique to create new capital coordinates. By placing contemporary pop consumer items inside canonical Old Master oil paintings, Joe Finch introduces an intense historical friction.",
+                ch4BlockP2: "Instead of repelling high-society buyers, this exact conceptual subversion acts as a premium market driver. It breaks the boring monotony of traditional academic painting and positions Joe in the highly coveted quadrant of \'High Conceptual Subversion + High Collector Value.\'",
+                ch4Strat: "<strong>Strategic Positioning</strong>Avoid simple academic reproductions or commercial pop art. Focus entirely on high-friction series (such as <i>A Change of Narrative</i>) to secure elite collector demand.",
+                
+                ch5Title: "Chapter 5 — Synergies of Capital & Autonomy (Ecosystem Crossover)",
+                ch5Subtitle: "Analysis framework: Hal Foster",
+                ch5Quote: '"High-culture gallery prestige functions as the primary engine, transforming visual art into scenic stage capital."',
+                ch5BlockTitle: "The Fine Art Spectacle",
+                ch5BlockP1: "In <i>What Comes After Farce?</i>, Hal Foster dissects how fine art and lifestyle spectacles merge under late-capitalist media. Joe Finch Art, curatively anchored by Raissa Braga, forms a solid, unshakeable base of prestige.",
+                ch5BlockP2: "This high-art credibility functions as the ultimate capital multiplier. By maintaining a strict, premium gallery presence, we elevate the electronic sets of Abundance—transforming them from generic DJ sets into exclusive soundscapes that attract elite booking representation globally.",
+                ch5Strat: "<strong>Ecosystem Synergy</strong>Fine art sales provide high-prestige assets and cash flow. These assets feed scenic stage production and soundscapes, creating a perfect self-funding loop of visual art and premium crossover.",
+
+                ch6Title: "Chapter 6 — Market Position Radar (Competitor Benchmarking)",
+                ch6Subtitle: "Benchmarking: Klibansky · Reijnders · Finch",
+                ch6Quote: '"Know the field before you conquer it. Map every rival\'s coordinates."',
+                ch6BlockTitle: "The Competition",
+                ch6BlockP1: "<b>Joseph Klibansky</b> — Has 700K+ followers and sold a piece for $1.2M. He treats his studio like a luxury brand and shows the hard work behind his art.",
+                ch6BlockP2: "<b>Bram Reijnders</b> — Sells in 6+ galleries for up to $13,500. He built a 'Global Artist' image and blew up after one good TV appearance.",
+                ch6Strat: "<strong>The Lesson</strong><br>Build a collection of affordable prints so your music fans can start buying. Push to get into international galleries.",
+
+                ch7Title: "Chapter 7 — Social Media Command Center",
+                ch7Subtitle: "Tracking: @joefinch.art · @joefinch.music · @joefinch.personal · @joefinch.photography",
+                ch7Quote: '"The algorithm rewards consistency, process, and cross-pollination."',
+                ch7BlockTitle: "Social Media Strategy",
+                ch7BlockP1: "<b>The 80/20 Rule:</b> Videos of you working in the messy studio get 3x more views than photos of finished art. Show the sweat 80% of the time. Show the final piece 20% of the time.",
+                ch7BlockP2: "<b>Tag Everything:</b> Every time you post music, tag your art account. When a new song drops, release art that matches it. Mix the fans together.",
+                ch7Strat: "<strong>Instagram Playbook</strong><br>Use Carousel posts for art drops: 1. Close-up texture, 2. Art on a wall, 3. You working on it, 4. Title and song. Save is the most important button.",
+
+                ch8Title: "Chapter 8 — Daily Execution Protocol",
+                ch8Subtitle: "Content Checklist & Collector Networking",
+                ch8Quote: '"Don\'t overthink. Just execute the playbook."',
+                ch8Block1Title: "Daily Content Checklist",
+                ch8Block2Title: "Collector Cheat Sheet (What to Say)",
+                ch8Block2P1: "<b>Never push a sale. Act as the curator of your own world. Keep it mysterious but confident.</b>",
+                ch8Block2P2: "<i>Instead of:</i> \"Do you want to buy this?\"<br><br><b style=\"color: var(--text-main);\">Say:</b> \"This piece demands a specific type of space. Tell me about the collection you are building.\"",
+                ch8Block2P3: "<i>Instead of:</i> \"I spent a long time painting this pop art.\"<br><br><b style=\"color: var(--text-main);\">Say:</b> \"The friction here is deliberate. I use classical techniques to subvert modern pop objects. It's about a change of narrative.\"",
+
+                advLabel: "⚡ STRATEGIC REMINDER ⚡",
+                advTitle: "Your Unfair Advantage: Do It All",
+                advDesc: 'Your competitors just make art. You make <b style="color: var(--accent);">art, music, photography, and film</b>. This is your superpower. Every strategy we use will combine these worlds to make you untouchable.',
+
+                decPanelTitle: "Strategic Decision Matrix",
+                decArtTitle: "Joe Finch Art: Fine Art Focus (joefinch.art)",
+                decA1Title: "1. Curatorial Scarcity & Axis",
+                decA1Desc: "Maintain absolute scarcity in physical inventory. Exclusivity pathways in Santa Catarina (Cosmos Galeria) and curated partnerships in São Paulo represent regional anchors that justify premium valuation for high-net-worth local collectors.",
+                decA2Title: "2. Old Master Subversion Content",
+                decA2Desc: "Double down on the signature style found on joefinch.art: the intersection of classic canvas art and contemporary pop icons. This generates high-prestige PR virality without succumbing to simple, uninspired pop consumerism.",
+                decA3Title: "3. HNW Private Vernissages",
+                decA3Desc: "Coordinate invitation-only physical gallery showcases. Invite SP\'s and SC\'s top contemporary art collectors to private viewing experiences curated by Raissa Braga, locking in high-value fine art acquisitions.",
+                
+                decMusicTitle: "Abundance: Premium Sound Crossover",
+                decM1Title: "1. Bespoke Soundscape Integration",
+                decM1Desc: "Instead of standard nightclub bookings, design exclusive sonic backdrops and ambient sets for the solo art shows. This brings music along as an acoustic scenic asset, significantly increasing collector dwell time.",
+                decM2Title: "2. Scenic Stage Holograms",
+                decM2Desc: "Utilize high-resolution details from Joe\'s physical paintings (joefinch.art) to build massive, immersive 3D stage projections for live Abundance performances, unifying fine art prestige with electronic music.",
+                decM3Title: "3. High-End Global Representation",
+                decM3Desc: "Use the massive prestige of the contemporary fine art project to capture booking attention at global agencies (WME, CAA, UTA) for boutique sunset showcases at high-end villas (e.g. Ibiza or US Miami Basel events).",
+                
+                footerText: "© 2026 Raissa Braga · Compiled utilizing Python, Pandas & Plotly · Optimized for deployment on Netlify"
+            },
+            pt: {
+                mainTitle: "Mapeando o Crossover de Artes Plásticas & Som",
+                mainSubtitle: "Um Painel de Galeria Estratégico para Guiar Decisões de Mercado",
+                authorLabel: "Projeto por",
+                roleLabel: "Função",
+                techLabel: "Tecnologia",
+                conceptTitle: "O Conceito do Projeto",
+                conceptDesc: "Este painel unificado abriga o acervo completo de dados e mapeamentos para Joe Finch como um <b>polímata</b> contemporâneo que transita pela fotografia artística, cinema, produção de música eletrônica e DJing (sob o projeto <b>Abundance</b>). Com curadoria de <b>Raissa Braga</b> e representação pela <b>Cosmos Galeria</b>, esta trajetória bicultural traça diretrizes precisas para maximizar a escassez das galerias enquanto alavanca os ativos sonoros e cinematográficos para elevar o prestígio dos bookings internacionais.",
+                
+                simTitle: "Simulador de Crossover de Exposição & Booking",
+                lblFocus: "Foco Estratégico Principal",
+                lblGenre: "Série de Artes Plásticas (joefinch.art)",
+                lblArt: "Trilha Sonora Crossover (Abundance)",
+                lblCity: "Eixo de Galerias / Território",
+                lblFee: "Joe Finch Art: Venda Est. por Tela",
+                lblMusicFee: "Abundance: Cachê Est. por Show",
+                lblCollector: "Índice de Buzz e Colecionadores Unificado",
+                lblPathwayTitle: "Diretriz Curatorial & Estratégica",
+
+                ch1Title: "Capítulo 1 — A Aura e o Aparelho (Música)",
+                ch1Subtitle: "Estrutura teórica: Vilém Flusser",
+                ch1Quote: '"O consumidor é programado pelo aparelho de streaming, selecionando apenas teclas pré-programadas."',
+                ch1BlockTitle: "A Escolha Programada",
+                ch1BlockP1: "Na obra <i>Filosofia da Caixa Preta</i>, Vilém Flusser descreve como os sistemas tecnológicos programam as escolhas humanas. O motor de recomendação de streaming funciona como um aparelho automatizado; os usuários clicam nos botões acreditando ter arbítrio, mas selecionam caminhos pré-codificados pelo sistema.",
+                ch1BlockP2: "Para navegar por isso, a apresentação musical ao vivo atua como a rota de escape. Ao criar coordenadas físicas, espaciais e táteis que não podem ser reduzidas a dados digitais, preservamos o momento irreprodutível do evento ao vivo.",
+                ch1Strat: "<strong>Diretriz Estratégica</strong>Utilize o aparelho digital para alcance massivo da audiência, mas garanta faturamentos elevados em espaços físicos reais e irreprodutíveis.",
+                
+                ch2Title: "Capítulo 2 — Virilidade do Ritmo vs Fricção de Marca (Música)",
+                ch2Subtitle: "Estrutura teórica: Slavoj Žižek",
+                ch2Quote: '"O capitalismo tardio mercantiliza sua própria crítica, tornando a autenticidade underground altamente lucrativa."',
+                ch2BlockTitle: "A Ideologia do Underground",
+                ch2BlockP1: "Em <i>Primeiro como Tragédia, Depois como Farsa</i>, Slavoj Žižek discute como os sistemas incorporam a rebeldia estética para gerar capital. O frequentador do clube acredita escapar da padronização corporativa ao dançar batidas underground, mas o clube opera como uma mercadoria comercial padrão otimizada.",
+                ch2BlockP2: "Ao mapear a segurança da marca contra a virilidade rítmica, mostramos onde Abundance se situa. A house music oferece uma fuga premium: mantendo a contaminação rítmica alta sem acionar os atritos corporativos de gêneros de massa explícitos.",
+                ch2Strat: "<strong>Posicionamento de Abundance</strong>Posicione-se no quadrante de luxo premium: entregando alta energia corporal (virilidade rítmica) e mantendo a segurança de marca alta, tornando o projeto compatível com vernissages de arte requintadas.",
+                
+                ch3Title: "Capítulo 3 — Reprodução Digital vs Tela Física (Arte)",
+                ch3Subtitle: "Estrutura teórica: Vilém Flusser",
+                ch3Quote: '"A textura única da tela física resiste à cópia infinita e programada do aparelho digital."',
+                ch3BlockTitle: "A Aura Física",
+                ch3BlockP1: "Aplicando a <i>Filosofia da Caixa Preta</i> de Flusser às artes plásticas, as telas de alto contraste e catálogos online reduzem o significado estrutural, tornando a arte um recurso visual digital descartável.",
+                ch3BlockP2: "Para resistir a essa saturação digital, a tela física texturizada funciona como um ponto de resistência. Ao ancorar o projeto Joe Finch Art em pinturas pesadas e complexas, a \'Aura\' física—a coordenada espacial e material única—é preservada para colecionadores de alto padrão.",
+                ch3Strat: "<strong>Diretriz Estratégica</strong>Utilize o aparelho digital (site joefinch.art e mídias sociais) para visibilidade do conceito, mas garanta que a escassez e as negociações financeiras ocorram estritamente no espaço físico da galeria.",
+                
+                ch4Title: "Capítulo 4 — Fricção Subversiva vs. Valor de Mercado (Arte)",
+                ch4Subtitle: "Estrutura teórica: Slavoj Žižek",
+                ch4Quote: '"O capitalismo tardio mercantiliza sua própria subversão estética, transformando atrito conceitual em valor de luxo."',
+                ch4BlockTitle: "Subversão Conceitual",
+                ch4BlockP1: "Em <i>Primeiro como Tragédia, Depois como Farsa</i>, Slavoj Žižek discute como o sistema absorve a crítica estética para gerar capital de luxo. Ao inserir produtos pop e tecnológicos em telas clássicas a óleo, Joe Finch cria um forte atrito histórico.",
+                ch4BlockP2: "Em vez de afastar compradores tradicionais, essa subversão atua como um poderoso motor de atração. Quebra o marasmo da pintura acadêmica clássica e posiciona o artista no cobiçado quadrante de \'Alta Subversão Conceitual + Alto Valor de Mercado\'.",
+                ch4Strat: "<strong>Posicionamento de Mercado</strong>Evite réplicas puramente acadêmicas ou arte pop decorativa e genérica. Foque inteiramente em séries de alto atrito (como <i>A Change of Narrative</i>) para garantir a atenção de grandes colecionadores.",
+                
+                ch5Title: "Capítulo 5 — Sinergias de Capital & Autonomy (Crossover do Ecossistema)",
+                ch5Subtitle: "Estrutura teórica: Hal Foster",
+                ch5Quote: '"O prestígio de alta cultura da galeria funciona como o motor principal, transformando arte em capital cênico de palco."',
+                ch5BlockTitle: "O Espetáculo da Arte",
+                ch5BlockP1: "Em <i>O Que Vem Depois da Farsa?</i>, Hal Foster disseca a fusão entre arte contemporânea e espetáculo. O projeto Joe Finch Art, ancorado em galerias de ponta, cria um alicerce inabalável de prestígio.",
+                ch5BlockP2: "Essa credibilidade de galeria de arte atua como o principal multiplicador de capital. Ao manter uma presença rigorosa e seleta em feiras e vernissages, elevamos o projeto eletrônico Abundance—mudando a percepção de shows comuns para performances conceituais exclusivas.",
+                ch5Strat: "<strong>Sinergia do Ecossistema</strong>As vendas de artes plásticas geram o fluxo financeiro e prestígio de alta cultura que financiam cenografias holográficas sofisticadas para as apresentações de Abundance, fechando o ciclo.",
+
+                ch6Title: "Capítulo 6 — Radar de Posição de Mercado (Benchmarking)",
+                ch6Subtitle: "Benchmarking: Klibansky · Reijnders · Finch",
+                ch6Quote: '"Conheça o campo antes de conquistá-lo. Mapeie cada coordenada dos rivais."',
+                ch6BlockTitle: "A Concorrência",
+                ch6BlockP1: "<b>Joseph Klibansky</b> — Tem mais de 700 mil seguidores e vendeu uma obra por US$ 1,2 milhão. Ele trata seu estúdio como uma marca de luxo e mostra o trabalho duro por trás de sua arte.",
+                ch6BlockP2: "<b>Bram Reijnders</b> — Vende em mais de 6 galerias por até US$ 13.500. Construiu uma imagem de 'Artista Global' e estourou após uma boa aparição na TV.",
+                ch6Strat: "<strong>A Lição</strong><br>Crie uma coleção de prints acessíveis para que os fãs de música comecem a comprar. Foco em entrar em galerias internacionais.",
+
+                ch7Title: "Capítulo 7 — Central de Comando de Redes Sociais",
+                ch7Subtitle: "Rastreando: @joefinch.art · @joefinch.music · @joefinch.personal · @joefinch.photography",
+                ch7Quote: '"O algoritmo recompensa consistência, processo e polinização cruzada."',
+                ch7BlockTitle: "Estratégia de Redes Sociais",
+                ch7BlockP1: "<b>Regra 80/20:</b> Vídeos de você trabalhando no estúdio geram 3x mais visualizações que fotos da arte finalizada. Mostre o suor 80% do tempo. Mostre a obra final 20% do tempo.",
+                ch7BlockP2: "<b>Marque Tudo:</b> Toda vez que postar música, marque sua conta de arte. Quando lançar música nova, lance uma arte que combine. Misture os fãs.",
+                ch7Strat: "<strong>Manual do Instagram</strong><br>Use posts em Carrossel: 1. Textura de perto, 2. Arte na parede, 3. Você trabalhando, 4. Título e música. O botão 'Salvar' é o mais importante.",
+
+                ch8Title: "Capítulo 8 — Protocolo de Execução Diária",
+                ch8Subtitle: "Checklist de Conteúdo & Networking com Colecionadores",
+                ch8Quote: '"Não pense demais. Apenas execute o manual."',
+                ch8Block1Title: "Checklist Diário de Conteúdo",
+                ch8Block2Title: "Cola para Falar com Colecionadores",
+                ch8Block2P1: "<b>Nunca force uma venda. Aja como o curador do seu próprio mundo. Mantenha o mistério e a confiança.</b>",
+                ch8Block2P2: "<i>Em vez de:</i> \"Você quer comprar isso?\"<br><br><b style=\"color: var(--text-main);\">Diga:</b> \"Esta peça exige um tipo específico de espaço. Me fale sobre a coleção que você está construindo.\"",
+                ch8Block2P3: "<i>Em vez de:</i> \"Passei muito tempo pintando essa pop art.\"<br><br><b style=\"color: var(--text-main);\">Diga:</b> \"O atrito aqui é intencional. Uso técnicas clássicas para subverter objetos pop modernos. É sobre uma mudança de narrativa.\"",
+
+                advLabel: "⚡ LEMBRETE ESTRATÉGICO ⚡",
+                advTitle: "Sua Vantagem Injusta: Você Faz Tudo",
+                advDesc: "Seus concorrentes fazem apenas arte. Você faz arte, música, fotografia e filme. Esse é o seu superpoder. Todas as nossas estratégias vão combinar esses mundos para te tornar intocável.",
+
+                decPanelTitle: "Matriz de Decisão Estratégica",
+                decArtTitle: "Joe Finch Art: Foco em Artes Plásticas (joefinch.art)",
+                decA1Title: "1. Escassez Curatorial e Eixo",
+                decA1Desc: "Mantenha escassez absoluta no inventário físico de telas. Parcerias de prestígio na Cosmos Galeria (Santa Catarina) e eixos de curadoria em São Paulo são âncoras regionais fundamentais para sustentar valorizações premium frente a grandes colecionadores.",
+                decA2Title: "2. Releitura de Telas Clássicas",
+                decA2Desc: "Aprofunde a identidade visual exposta em joefinch.art: a colisão de óleo clássico e símbolos pop. Isso gera ampla repercussão na imprensa de luxo sem cair em pop marketing de baixo impacto conceitual.",
+                decA3Title: "3. Vernissages Privadas para Colecionadores",
+                decA3Desc: "Organize vernissages físicas restritas. Convide colecionadores HNW selecionados de SP e SC para experiências íntimas sob curadoria de Raissa Braga, viabilizando aquisições físicas de grande relevância.",
+                
+                decMusicTitle: "Abundance: Trilha Sonora Sofisticada",
+                decM1Title: "1. Ambient Soundscapes Sob Medida",
+                decM1Desc: "Em vez de focar em bookings convencionais de boates, desenhe trilhas sonoras sofisticadas e sets ambientais específicos para as aberturas de exposições. Isso traz a música como elemento cenográfico acústico, aumentando o dwell time do colecionador.",
+                decM2Title: "2. Hologramas e Cenografia de Palco",
+                decM2Desc: "Use detalhes em alta definição das pinturas físicas de Joe para compor projeções holográficas em shows de Abundance, unificando o prestígio da galeria à performance de música eletrônica.",
+                decM3Title: "3. Representação Internacional",
+                decM3Desc: "Aproveite a profunda credibilidade do projeto de artes plásticas para obter representação de bookings em grandes agências globais (WME, CAA, UTA) para apresentações exclusivas em vilas privadas (Ibiza e semanas de arte nos EUA).",
+                
+                footerText: "© 2026 Raissa Braga · Compilado utilizando Python, Pandas & Plotly · Otimizado para hospedagem na Netlify"
+            }
+        };
+        
+        function switchLang(lang) {
+            currentLang = lang;
+            document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+            document.getElementById('btn-pt').classList.toggle('active', lang === 'pt');
+            
+            const t = TRANSLATIONS[lang];
+            
+            document.getElementById('main-title').textContent = t.mainTitle;
+            document.getElementById('main-subtitle').textContent = t.mainSubtitle;
+            document.getElementById('label-author').textContent = t.authorLabel;
+            document.getElementById('label-role').textContent = t.roleLabel;
+            document.getElementById('label-tech').textContent = t.techLabel;
+            
+            document.getElementById('concept-title').textContent = t.conceptTitle;
+            document.getElementById('concept-desc').innerHTML = t.conceptDesc;
+            
+            document.getElementById('sim-title').textContent = t.simTitle;
+            document.getElementById('lbl-focus').textContent = t.lblFocus;
+            document.getElementById('lbl-genre').textContent = t.lblGenre;
+            document.getElementById('lbl-art').textContent = t.lblArt;
+            document.getElementById('lbl-city').textContent = t.lblCity;
+            document.getElementById('lbl-fee').textContent = t.lblFee;
+            document.getElementById('lbl-music-fee').textContent = t.lblMusicFee;
+            document.getElementById('lbl-collector').textContent = t.lblCollector;
+            document.getElementById('lbl-pathway-title').textContent = t.lblPathwayTitle;
+            
+            document.getElementById('ch1-title').textContent = t.ch1Title;
+            document.getElementById('ch1-subtitle').textContent = t.ch1Subtitle;
+            document.getElementById('ch1-quote').textContent = t.ch1Quote;
+            document.getElementById('ch1-block-title').textContent = t.ch1BlockTitle;
+            document.getElementById('ch1-block-p1').innerHTML = t.ch1BlockP1;
+            document.getElementById('ch1-block-p2').innerHTML = t.ch1BlockP2;
+            document.getElementById('ch1-strat').innerHTML = t.ch1Strat;
+            
+            document.getElementById('ch2-title').textContent = t.ch2Title;
+            document.getElementById('ch2-subtitle').textContent = t.ch2Subtitle;
+            document.getElementById('ch2-quote').textContent = t.ch2Quote;
+            document.getElementById('ch2-block-title').textContent = t.ch2BlockTitle;
+            document.getElementById('ch2-block-p1').innerHTML = t.ch2BlockP1;
+            document.getElementById('ch2-block-p2').innerHTML = t.ch2BlockP2;
+            document.getElementById('ch2-strat').innerHTML = t.ch2Strat;
+            
+            document.getElementById('ch3-title').textContent = t.ch3Title;
+            document.getElementById('ch3-subtitle').textContent = t.ch3Subtitle;
+            document.getElementById('ch3-quote').textContent = t.ch3Quote;
+            document.getElementById('ch3-block-title').textContent = t.ch3BlockTitle;
+            document.getElementById('ch3-block-p1').innerHTML = t.ch3BlockP1;
+            document.getElementById('ch3-block-p2').innerHTML = t.ch3BlockP2;
+            document.getElementById('ch3-strat').innerHTML = t.ch3Strat;
+
+            document.getElementById('ch4-title').textContent = t.ch4Title;
+            document.getElementById('ch4-subtitle').textContent = t.ch4Subtitle;
+            document.getElementById('ch4-quote').textContent = t.ch4Quote;
+            document.getElementById('ch4-block-title').textContent = t.ch4BlockTitle;
+            document.getElementById('ch4-block-p1').innerHTML = t.ch4BlockP1;
+            document.getElementById('ch4-block-p2').innerHTML = t.ch4BlockP2;
+            document.getElementById('ch4-strat').innerHTML = t.ch4Strat;
+
+            document.getElementById('ch5-title').textContent = t.ch5Title;
+            document.getElementById('ch5-subtitle').textContent = t.ch5Subtitle;
+            document.getElementById('ch5-quote').textContent = t.ch5Quote;
+            document.getElementById('ch5-block-title').textContent = t.ch5BlockTitle;
+            document.getElementById('ch5-block-p1').innerHTML = t.ch5BlockP1;
+            document.getElementById('ch5-block-p2').innerHTML = t.ch5BlockP2;
+            document.getElementById('ch5-strat').innerHTML = t.ch5Strat;
+
+            document.getElementById('ch6-title').textContent = t.ch6Title;
+            document.getElementById('ch6-subtitle').textContent = t.ch6Subtitle;
+            document.getElementById('ch6-quote').textContent = t.ch6Quote;
+            document.getElementById('ch6-block-title').textContent = t.ch6BlockTitle;
+            document.getElementById('ch6-block-p1').innerHTML = t.ch6BlockP1;
+            document.getElementById('ch6-block-p2').innerHTML = t.ch6BlockP2;
+            document.getElementById('ch6-strat').innerHTML = t.ch6Strat;
+
+            document.getElementById('ch7-title').textContent = t.ch7Title;
+            document.getElementById('ch7-subtitle').textContent = t.ch7Subtitle;
+            document.getElementById('ch7-quote').textContent = t.ch7Quote;
+            document.getElementById('ch7-block-title').textContent = t.ch7BlockTitle;
+            document.getElementById('ch7-block-p1').innerHTML = t.ch7BlockP1;
+            document.getElementById('ch7-block-p2').innerHTML = t.ch7BlockP2;
+            document.getElementById('ch7-strat').innerHTML = t.ch7Strat;
+
+            document.getElementById('ch8-title').textContent = t.ch8Title;
+            document.getElementById('ch8-subtitle').textContent = t.ch8Subtitle;
+            document.getElementById('ch8-quote').textContent = t.ch8Quote;
+            document.getElementById('ch8-block1-title').textContent = t.ch8Block1Title;
+            document.getElementById('ch8-block2-title').textContent = t.ch8Block2Title;
+            document.getElementById('ch8-block2-p1').innerHTML = t.ch8Block2P1;
+            document.getElementById('ch8-block2-p2').innerHTML = t.ch8Block2P2;
+            document.getElementById('ch8-block2-p3').innerHTML = t.ch8Block2P3;
+
+            document.getElementById('adv-label').textContent = t.advLabel;
+            document.getElementById('adv-title').textContent = t.advTitle;
+            document.getElementById('adv-desc').innerHTML = t.advDesc;
+            
+            document.getElementById('dec-panel-title').textContent = t.decPanelTitle;
+            document.getElementById('dec-music-title').textContent = t.decMusicTitle;
+            document.getElementById('dec-m1-title').textContent = t.decM1Title;
+            document.getElementById('dec-m1-desc').innerHTML = t.decM1Desc;
+            document.getElementById('dec-m2-title').textContent = t.decM2Title;
+            document.getElementById('dec-m2-desc').innerHTML = t.decM2Desc;
+            document.getElementById('dec-m3-title').textContent = t.decM3Title;
+            document.getElementById('dec-m3-desc').innerHTML = t.decM3Desc;
+            
+            document.getElementById('dec-art-title').textContent = t.decArtTitle;
+            document.getElementById('dec-a1-title').textContent = t.decA1Title;
+            document.getElementById('dec-a1-desc').innerHTML = t.decA1Desc;
+            document.getElementById('dec-a2-title').textContent = t.decA2Title;
+            document.getElementById('dec-a2-desc').innerHTML = t.decA2Desc;
+            document.getElementById('dec-a3-title').textContent = t.decA3Title;
+            document.getElementById('dec-a3-desc').innerHTML = t.decA3Desc;
+            
+            document.getElementById('footer-text').textContent = t.footerText;
+
+            // Content Checklist list items
+            const ch8ListItems = document.querySelectorAll('#ch8-block1-title + ul li');
+            if(isEn) {
+                ch8ListItems[0].innerHTML = '<b style="color: var(--text-main);">[ ] Daily Story:</b> Show the mess. A 10-second video of mixing paint, making a mistake, or setting up a track. Raw is better than perfect.';
+                ch8ListItems[1].innerHTML = '<b style="color: var(--text-main);">[ ] 15-Minute Rule:</b> Spend exactly 15 minutes a day replying to every comment and commenting on 5 other artists\' or galleries\' posts.';
+                ch8ListItems[2].innerHTML = '<b style="color: var(--text-main);">[ ] The Weekly Reel:</b> Post 1 process Reel per week. Start with the most interesting 2 seconds to hook them.';
+                ch8ListItems[3].innerHTML = '<b style="color: var(--text-main);">[ ] Cross-Pollinate:</b> If you post art, mention the Abundance track you listened to. If you post music, show the art you made to it.';
+            } else {
+                ch8ListItems[0].innerHTML = '<b style="color: var(--text-main);">[ ] Story Diário:</b> Mostre a bagunça. Um vídeo de 10s misturando tinta, errando ou montando uma track. Cru é melhor que perfeito.';
+                ch8ListItems[1].innerHTML = '<b style="color: var(--text-main);">[ ] Regra dos 15 Minutos:</b> Gaste exatos 15 minutos por dia respondendo a todos os comentários e comentando em 5 posts de outros artistas/galerias.';
+                ch8ListItems[2].innerHTML = '<b style="color: var(--text-main);">[ ] Reel Semanal:</b> Poste 1 Reel de processo por semana. Comece com os 2 segundos mais interessantes para prender a atenção.';
+                ch8ListItems[3].innerHTML = '<b style="color: var(--text-main);">[ ] Polinização Cruzada:</b> Se postar arte, mencione a track do Abundance que você ouviu. Se postar música, mostre a arte que fez para ela.';
+            }
+
+            renderCharts();
+            runSimulation();
+        }
+
+        // SECURITY LOGIC
+        function checkPassword() {
+            const input = document.getElementById('auth-code').value;
+            // The two passwords allowed to enter
+            if (input === 'JoeFinch2025' || input === 'Abundance') {
+                const overlay = document.getElementById('password-overlay');
+                overlay.style.opacity = '0';
+                setTimeout(() => {
+                    overlay.style.display = 'none';
+                }, 500);
+            } else {
+                document.getElementById('auth-error').style.display = 'block';
+            }
+        }
+
+        // Allow pressing Enter to submit password
+        document.getElementById('auth-code').addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') {
+                checkPassword();
+            }
+        });
+    </script>
+</body>
+</html>
